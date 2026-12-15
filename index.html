@@ -44,7 +44,7 @@
   --bar-height:54px;
   --row:clamp(146px,18.6vh,186px);
   --gutter:clamp(54px,4.9vw,76px);
-  --size:clamp(13px,1.04vw,17px);
+  --size:clamp(12.5px,.97vw,17px);
 }
 :root.light {
   color-scheme:light;
@@ -93,7 +93,7 @@ nav .divider {margin:0 10px}
 #info svg {width:18px}
 main {
   display:grid;flex:1;min-height:0;
-  grid-template-columns:53fr 47fr;grid-template-rows:minmax(0,1fr) var(--row);
+  grid-template-columns:min(61%,clamp(728px,57.5%,994px)) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--row);
   grid-template-areas:"editor visual" "console distances"
 }
 section {min-width:0;min-height:0;display:flex;flex-direction:column}
@@ -117,9 +117,9 @@ section {min-width:0;min-height:0;display:flex;flex-direction:column}
 .tools button span {font-size:13px}
 .tools svg {width:17px}
 .source {overflow:auto;overscroll-behavior:contain;flex:1}
-pre {font:450 var(--size)/1.63 var(--mono);letter-spacing:-.02em;color:var(--code);width:100%;padding:16px 0}
+pre {font:450 var(--size)/1.63 var(--mono);letter-spacing:-.02em;color:var(--code);width:max-content;min-width:100%;padding:16px 0}
 .line {display:flex;position:relative;padding-right:14px;white-space:pre}
-.line>span:last-child {white-space:pre-wrap;min-width:0;overflow-wrap:anywhere}
+.line>span:last-child {flex:none;white-space:pre}
 .number {
   width:var(--gutter);padding-right:25px;flex:none;text-align:right;font-size:.92em;line-height:inherit;
   color:var(--dim);user-select:none;position:sticky;left:0;z-index:1;background:var(--bg)
@@ -128,7 +128,7 @@ pre {font:450 var(--size)/1.63 var(--mono);letter-spacing:-.02em;color:var(--cod
 .marked,.marked .number {background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
 .marked .number {color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
 .marker .number:after {content:"";position:absolute;left:12px;top:50%;transform:translateY(-50%);border:5px solid transparent;border-left:7px solid var(--accent)}
-.indent {letter-spacing:-.11em;flex:none;max-width:36%;overflow:hidden;background:linear-gradient(to right, var(--line) 1px, transparent 1px) left top/3.27ch 100%}
+.indent {letter-spacing:-.30em;flex:none;background:linear-gradient(to right, var(--line) 1px, transparent 1px) left top/2ch 100%}
 .kw {color:var(--key)}
 .num {color:var(--num)}
 .type {color:var(--type)}
@@ -358,7 +358,6 @@ kbd {border:1px solid var(--border);border-radius:6px;background:var(--control);
   .tabs {grid-area:views;background:var(--bar);border-bottom:1px solid var(--line)}
   .tools {grid-area:content;align-self:start;height:37px;background:var(--bg);border-bottom:1px solid var(--line);justify-content:flex-end;gap:8px;padding-right:10px}
   .source {margin-top:37px}
-  .indent {letter-spacing:-.30em;max-width:23%;background-size:2ch 100%}
   .line {padding-right:7px}
   .diagram {width:min(68%,130cqh);height:min(61%,54cqw)}
   .legend {font-size:11px}
@@ -488,9 +487,9 @@ kbd {border:1px solid var(--border);border-radius:6px;background:var(--control);
     <section class="visual">
       <div class="bar">
         <h2><svg><use href="#network"/></svg>Wizualizacja grafu</h2>
-        <label class="picker">Start: <strong id="startValue">0</strong><svg><use href="#down"/></svg>
+        <label class="picker">Start: <strong id="startValue">A</strong><svg><use href="#down"/></svg>
           <select id="start" aria-label="Wierzchołek startowy">
-            <option>0</option><option>1</option><option>2</option><option>3</option>
+            <option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option>
           </select>
         </label>
       </div>
@@ -554,7 +553,7 @@ kbd {border:1px solid var(--border);border-radius:6px;background:var(--control);
       <li><b>Powtórzenie.</b> Wróć do wyboru, aż odwiedzisz wszystkie osiągalne wierzchołki.</li>
     </ol>
     <p id="example"></p>
-    <p class="note">Algorytm wymaga nieujemnych wag. W tej macierzy 0 oznacza brak krawędzi. Dla V wierzchołków ten kod działa w czasie O(V²).</p>
+    <p class="note">Algorytm wymaga nieujemnych wag. W kodzie A, B, C i D odpowiadają indeksom 0, 1, 2 i 3. W tej macierzy 0 oznacza brak krawędzi. Dla V wierzchołków ten kod działa w czasie O(V²).</p>
   </dialog>
   <dialog id="keys">
     <div class="subbar"><h2><svg><use href="#keyboard"/></svg>Skróty klawiszowe</h2><button aria-label="Zamknij"><svg><use href="#close"/></svg></button></div>
@@ -569,7 +568,6 @@ const sources = {
     java: `import java.util.Arrays;
 
 public class Main {
-
     static void dijkstra(int[][] graf, int start) {
         int n = graf.length;
         int[] odleglosci = new int[n];
@@ -583,8 +581,7 @@ public class Main {
 
             // Szukanie najblizszego wierzcholka
             for (int j = 0; j < n; j++) {
-                if (!odwiedzone[j] &&
-                    (aktualny == -1 || odleglosci[j] < odleglosci[aktualny])) {
+                if (!odwiedzone[j] && (aktualny == -1 || odleglosci[j] < odleglosci[aktualny])) {
                     aktualny = j;
                 }
             }
@@ -598,10 +595,7 @@ public class Main {
             // Relaksacja krawedzi
             for (int sasiad = 0; sasiad < n; sasiad++) {
                 if (!odwiedzone[sasiad] && graf[aktualny][sasiad] > 0) {
-
-                    int nowaOdleglosc = odleglosci[aktualny]
-                                       + graf[aktualny][sasiad];
-
+                    int nowaOdleglosc = odleglosci[aktualny] + graf[aktualny][sasiad];
                     if (nowaOdleglosc < odleglosci[sasiad]) {
                         odleglosci[sasiad] = nowaOdleglosc;
                     }
@@ -624,7 +618,6 @@ public class Main {
     }
 }`,
     pseudo: `DIJKSTRA(graf, start):
-
     n = liczba wierzcholkow
 
     DLA kazdego wierzcholka v:
@@ -634,20 +627,14 @@ public class Main {
     odleglosci[start] = 0
 
     POWTORZ n razy:
-
         aktualny = najblizszy nieodwiedzony wierzcholek
-
-        JEZELI aktualny nie istnieje LUB
-            odleglosci[aktualny] = NIESKONCZONOSC:
+        JEZELI aktualny nie istnieje LUB odleglosci[aktualny] = NIESKONCZONOSC:
             PRZERWIJ
 
         odwiedzone[aktualny] = PRAWDA
 
         DLA kazdego nieodwiedzonego sasiada:
-
-            nowaOdleglosc = odleglosci[aktualny]
-                           + graf[aktualny][sasiad]
-
+            nowaOdleglosc = odleglosci[aktualny] + graf[aktualny][sasiad]
             JEZELI nowaOdleglosc < odleglosci[sasiad]:
                 odleglosci[sasiad] = nowaOdleglosc
 
@@ -672,7 +659,7 @@ window.runDijkstra = function (matrix, start) {
     }
 
     distances[start] = 0;
-    record('init', [10, 11], [5, 9]);
+    record('init', [9, 10], [4, 8]);
 
     for (let i = 0; i < n; i++) {
         let current = null;
@@ -684,7 +671,7 @@ window.runDijkstra = function (matrix, start) {
         if (current === null || distances[current] === Infinity) break;
 
         visited[current] = true;
-        record('visit', [28, 28], [19, 19], current);
+        record('visit', [26, 26], [15, 15], current);
 
         for (let neighbor = 0; neighbor < n; neighbor++) {
             const weight = matrix[current][neighbor];
@@ -694,20 +681,21 @@ window.runDijkstra = function (matrix, start) {
             if (candidate < distances[neighbor]) {
                 distances[neighbor] = candidate;
                 previous[neighbor] = current;
-                record('relax', [37, 38], [26, 27], current, neighbor);
+                record('relax', [32, 33], [19, 20], current, neighbor);
             } else {
-                record('skip', [37, 37], [26, 26], current, neighbor);
+                record('skip', [32, 32], [19, 19], current, neighbor);
             }
         }
     }
 
-    record('done', [44, 44], [29, 29]);
+    record('done', [39, 39], [22, 22]);
     return steps;
 };
 </script>
 <script>
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
+const names = $$('#start option').map(option => option.textContent);
 const matrix = [
     [0, 4, 1, 0],
     [4, 0, 2, 1],
@@ -825,11 +813,11 @@ function createDiagram() {
             edges.push({a,b,line,label});
         });
         const el = document.createElement('div');
-        el.textContent = a;
+        el.textContent = names[a];
         place(el,x,y);
         diagram.append(el);
         nodes.push(el);
-        $('#vertices').insertCell().textContent = a;
+        $('#vertices').insertCell().textContent = names[a];
         $('#dist').insertCell();
     });
 }
@@ -864,19 +852,19 @@ function showGraph(step) {
         signal.style.cssText = '--ax:' + ax + '%; --ay:' + ay + '%; --bx:' + bx + '%; --by:' + by + '%';
         $('.diagram svg').after(signal);
     }
-    $('#graph').setAttribute('aria-label','Graf. ' + edges.map(({a,b}) => a + '–' + b + ': waga ' + matrix[a][b]).join('. ') +
-        '. Start: ' + start + '. ' + (current == null ? 'Koniec.' : 'Aktualny wierzchołek: ' + current + '.'));
+    $('#graph').setAttribute('aria-label','Graf. ' + edges.map(({a,b}) => names[a] + '–' + names[b] + ': waga ' + matrix[a][b]).join('. ') +
+        '. Start: ' + names[start] + '. ' + (current == null ? 'Koniec.' : 'Aktualny wierzchołek: ' + names[current] + '.'));
 }
 
 function logLine(step, i) {
     const {type, current:a, neighbor:b, distances:d} = step;
     if (type === 'init') return 'Inicjalizacja odległości: <b>' + vector(d) + '</b>';
-    if (type === 'visit') return 'Wybieram najbliższy wierzchołek: <b>' + a + '</b> (odległość <b>' + d[a] + '</b>).';
+    if (type === 'visit') return 'Wybieram najbliższy wierzchołek: <b>' + names[a] + '</b> (odległość <b>' + d[a] + '</b>).';
     if (type === 'done') return 'Wynik: <b>' + vector(d) + '</b>';
     const cost = d[a] + matrix[a][b];
     const comparison = type === 'relax' ? ' &lt; ' : ' ≥ ';
-    return a + ' → ' + b + ' | ' + d[a] + ' + ' + matrix[a][b] + ' = ' + cost + comparison +
-        value(steps[i-1].distances[b]) + ' | ' + (type === 'relax' ? 'odleglosci[' + b + '] = <b>' + cost + '</b>' : 'bez zmian');
+    return names[a] + ' → ' + names[b] + ' | ' + d[a] + ' + ' + matrix[a][b] + ' = ' + cost + comparison +
+        value(steps[i-1].distances[b]) + ' | ' + (type === 'relax' ? 'odleglosci[' + names[b] + '] = <b>' + cost + '</b>' : 'bez zmian');
 }
 
 function render() {
@@ -891,7 +879,7 @@ function render() {
     $('#prev').disabled = index === 0;
     $('#nextStep').disabled = index === last();
     const log = $('#log');
-    log.innerHTML = '<div>' + highlight('dijkstra(graf, ' + start + ');') + '</div>' +
+    log.innerHTML = '<div>' + highlight('dijkstra(graf, ' + names[start] + ');') + '</div>' +
         steps.slice(0,index+1).map((current,i) => '<div>' + logLine(current,i) + '</div>').join('');
     log.scrollTop = log.scrollHeight;
     showState();
@@ -946,7 +934,7 @@ $('#speed').onchange = e => {
 $('#start').onchange = e => {
     e.target.blur();
     start = Number(e.target.value);
-    $('#startValue').textContent = start;
+    $('#startValue').textContent = names[start];
     steps = runDijkstra(matrix,start);
     renderCode();
     seek(0);
@@ -1013,8 +1001,8 @@ $('#info').onclick = () => {
     const end = steps[last()];
     const path = [end.distances.indexOf(Math.max(...end.distances))];
     while (path[0] !== start) path.unshift(end.previous[path[0]]);
-    $('#example').innerHTML = 'Dla startu w ' + start + ' najkrótsza droga do ' + path.at(-1) + ' to <b>' +
-        path.join(' → ') + '</b>. Jej koszt wynosi <b>' + end.distances[path.at(-1)] + '</b>.';
+    $('#example').innerHTML = 'Dla startu w ' + names[start] + ' najkrótsza droga do ' + names[path.at(-1)] + ' to <b>' +
+        path.map(i => names[i]).join(' → ') + '</b>. Jej koszt wynosi <b>' + end.distances[path.at(-1)] + '</b>.';
     showDialog('#about');
 };
 $$('dialog').forEach(dialog => {
